@@ -496,9 +496,16 @@
   - Uçtan uca (yerel SQL Server + curl) denendi: girişsiz yönlendirme, manifest, ana sayfa, müşteri, portföy (Türkçe arama), randevu, talep, işlem ve biten kiralar sayfaları; fotoğraf yükleme ve gösterme; token'sız POST 400; görünürlük sayıları (18/17/25) aynı. Deneme fotoğrafı uygulamadan silindi.
   - **Yayın notu:** hostingde **ASP.NET Core 10 Hosting Bundle** kurulu olmalı.
 
+- 2026-12-27: Ara görev `altyapi: guvenlik guncellemesi` (kullanıcı onayıyla)
+  - EF Core (SqlServer, Tools, Design, InMemory), `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, `System.Security.Cryptography.Pkcs` ve `dotnet-ef` 10.0.14 → **10.0.16**. Yeni paket ve kod değişikliği yok.
+  - Sebep: Identity'de iki hizmet engelleme açığı (GHSA-fq9x-gv3c-8fxr yüksek, GHSA-47j5-f64q-w7xc orta); ikisi de 10.0.16'da düzeltildi.
+  - Derleme 0 uyarı, 499/499 test yeşil, açıklı paket yok, yeni migration gerekmedi. Uygulama bu sürümle tarayıcıda henüz denenmedi.
+  - **Yayın notu:** açık sunucudaki ASP.NET Core çalışma zamanında da var; hostingde **10.0.16 veya üstü** kurulu olmalı.
+  - Visual Studio 2022 .NET 10'u desteklemiyor; proje **Visual Studio 2026** ile açılır.
+
 ## Sıradaki küçük görev
 - Sıra (kullanıcı onayıyla):
-  1. Yayına hazırlık (kullanıcı hosting firmasını seçince): `dotnet publish` paketi, canlı ayarlar ve adım adım kurulum belgesi. Pilot: önce sadece admin, kendi bilgisayarı ve telefonundan girecek. Kontrol listesi: Windows hosting + ASP.NET Core 10 + MSSQL + ücretsiz SSL + sunucu Türkiye'de (KVKK) + otomatik yedek; connection string ortam değişkeni; `Bootstrap__*` ile ilk admin ve sonra silinmesi; `App_Data` (uploads, documents) yazma izni ve yedeği.
+  1. Yayına hazırlık (kullanıcı hosting firmasını seçince): `dotnet publish` paketi, canlı ayarlar ve adım adım kurulum belgesi. Pilot: önce sadece admin, kendi bilgisayarı ve telefonundan girecek. Kontrol listesi: Windows hosting + ASP.NET Core 10.0.16 veya üstü + MSSQL + ücretsiz SSL + sunucu Türkiye'de (KVKK) + otomatik yedek; connection string ortam değişkeni; `Bootstrap__*` ile ilk admin ve sonra silinmesi; `App_Data` (uploads, documents) yazma izni ve yedeği.
   2. Kontrat ve kira özelliklerinin gerçek Chrome ve telefonda denenmesi (PDF açılışı), mikrofonun gerçek cihazda denenmesi (HTTPS ile, yayından sonra).
   3. Faz 3: görev 19–21 (aday arama listesi).
 
