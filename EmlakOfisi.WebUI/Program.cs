@@ -4,6 +4,7 @@ using EmlakOfisi.DataAccessLayer.Abstract;
 using EmlakOfisi.DataAccessLayer.Concrete;
 using EmlakOfisi.DataAccessLayer.Context;
 using EmlakOfisi.EntityLayer.Entities;
+using EmlakOfisi.WebUI.Controllers.Api;
 using EmlakOfisi.WebUI.Extensions;
 using EmlakOfisi.WebUI.Helpers;
 using EmlakOfisi.WebUI.SeedData;
@@ -104,6 +105,15 @@ builder.Services.AddIdentity<AppUser, AppRole>(options =>
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 {
     options.ValidationInterval = TimeSpan.FromMinutes(5);
+});
+
+// Mobil uygulama (/api) token'ları. Web çerezinden ayrıdır, varsayılan giriş yöntemi çerez olarak kalır.
+// Erişim token'ı iptal edilemez, bu yüzden kısa: pasif yapma ya da rol değişikliği en geç 5 dakikada
+// (yenilemede security stamp kontrolüyle) geçerli olur. Uygulama 14 gün hiç açılmazsa yeniden giriş ister.
+builder.Services.AddAuthentication().AddBearerToken(AuthApiController.BearerScheme, options =>
+{
+    options.BearerTokenExpiration = TimeSpan.FromMinutes(5);
+    options.RefreshTokenExpiration = TimeSpan.FromDays(14);
 });
 
 // ---------------------------

@@ -503,11 +503,22 @@
   - **Yayın notu:** açık sunucudaki ASP.NET Core çalışma zamanında da var; hostingde **10.0.16 veya üstü** kurulu olmalı.
   - Visual Studio 2022 .NET 10'u desteklemiyor; proje **Visual Studio 2026** ile açılır.
 
+- 2026-12-29: Görev 24 `api: mobil giris ve musteri listesi` (mobil uygulamanın ilk adımı; sıra `docs/MIMARI_PLAN.md` "Mobil uygulama")
+  - `POST /api/auth/login` ve `/api/auth/refresh` (`AuthApiController`): web girişiyle aynı kurallar (5 hatalı denemede kilit, pasif hesap giremez). İlk şifresini değiştirmemiş kullanıcı token alamaz, web'e yönlendirilir. Hatalar `{ code, message }`, mesaj Türkçe.
+  - `GET /api/contacts` (`ContactApiController`, `[Staff]`): arama, rol filtresi, 20'li sayfalama; `IContactService` ile aynı görünürlük. Not ve e-posta dönmez.
+  - ASP.NET Core'un kendi bearer token desteği, şema adı `MobileBearer`. Erişim token'ı 5 dakika, yenileme token'ı 14 gün. Yeni paket ve migration yok, web girişi değişmedi.
+  - Testler 513/513 yeşil (`ApiTests`; `AuthorizationRulesTests`: antiforgery'yi kapatan controller sadece token kabul eder ve `no-store` gönderir).
+  - Uçtan uca (yerel SQL Server + curl): token'sız, bozuk token'lı ve sadece web çerezli istek 401; danisman1 18, danisman2 17, mudur1 26 kayıt (web ile aynı); yenileme çalışıyor; yenileme token'ı erişim için kullanılamıyor; token web sayfalarını açmıyor.
+  - Bilinçli kabuller: erişim token'ı iptal edilemez (pasif yapma en geç 5 dakikada etkili olur); tek bir cihaz uzaktan kapatılamaz, uygulamadan çıkış token'ı sadece o telefondan siler. Yenileme token'ı tek kullanımlık değil ve her yenileme yeni 14 gün verir; kayıp telefonda çare şifre değiştirmek ya da hesabı pasif yapmaktır (tüm cihazlar düşer).
+  - `yetki-denetcisi` ve `kod-inceleyici`: engelleyici bulgu yok. Görev 25'te yapılacak: canlıda `/api` uçlarında beklenmeyen hata HTML ya da boş 400 yerine JSON (`ApiError`, 500) dönmeli; uygulama gövdesiz 401/403'ü ve doğrulama hatasını (`ValidationProblemDetails`) ayrıca ele almalı.
+  - **Yayın notu:** Data Protection anahtarları sunucuda kalıcı saklanmalı; yoksa uygulama yeniden başlayınca hem web oturumları hem mobil token'lar geçersiz olabilir.
+
 ## Sıradaki küçük görev
 - Sıra (kullanıcı onayıyla):
-  1. Yayına hazırlık (kullanıcı hosting firmasını seçince): `dotnet publish` paketi, canlı ayarlar ve adım adım kurulum belgesi. Pilot: önce sadece admin, kendi bilgisayarı ve telefonundan girecek. Kontrol listesi: Windows hosting + ASP.NET Core 10.0.16 veya üstü + MSSQL + ücretsiz SSL + sunucu Türkiye'de (KVKK) + otomatik yedek; connection string ortam değişkeni; `Bootstrap__*` ile ilk admin ve sonra silinmesi; `App_Data` (uploads, documents) yazma izni ve yedeği.
-  2. Kontrat ve kira özelliklerinin gerçek Chrome ve telefonda denenmesi (PDF açılışı), mikrofonun gerçek cihazda denenmesi (HTTPS ile, yayından sonra).
-  3. Faz 3: görev 19–21 (aday arama listesi).
+  1. Görev 25: MAUI projesi, giriş ve müşteri listesi (ilk APK). Bilgisayarda MAUI Android bileşeni kurulu; `adb` PATH'te yok. Emülatör yerine USB ile bağlı gerçek telefon. Hosting beklenmez. Sonra 26–28.
+  2. Yayına hazırlık (kullanıcı hosting firmasını seçince): `dotnet publish` paketi, canlı ayarlar ve adım adım kurulum belgesi. Pilot: önce sadece admin, kendi bilgisayarı ve telefonundan girecek. Kontrol listesi: Windows hosting + ASP.NET Core 10.0.16 veya üstü + MSSQL + ücretsiz SSL + sunucu Türkiye'de (KVKK) + otomatik yedek; connection string ortam değişkeni; `Bootstrap__*` ile ilk admin ve sonra silinmesi; `App_Data` (uploads, documents) yazma izni ve yedeği.
+  3. Kontrat ve kira özelliklerinin gerçek Chrome ve telefonda denenmesi (PDF açılışı), mikrofonun gerçek cihazda denenmesi (HTTPS ile, yayından sonra).
+  4. Faz 3: görev 19–21 (aday arama listesi).
 
 ## Açık kararlar / notlar
 - Mimari, InstrumentTrade projesindeki 4 katmanlı yapıya göre kuruluyor (Generic Dal/Service, EfXDal, XManager). Farkları `docs/MIMARI_PLAN.md` bölüm 0'da anlatılıyor.

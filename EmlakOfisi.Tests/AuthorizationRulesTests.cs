@@ -1,6 +1,7 @@
 using System.Reflection;
 using EmlakOfisi.EntityLayer.Constants;
 using EmlakOfisi.WebUI.Controllers;
+using EmlakOfisi.WebUI.Controllers.Api;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,7 @@ public class AuthorizationRulesTests
         "LoginController",              // giriş, çıkış, yetkisiz erişim sayfası
         "ErrorController",              // hata sayfası
         "ManifestController",           // PWA manifest'i (tarayıcı çerezsiz ister; sadece ad, renk, ikon)
+        "AuthApiController",            // mobil giriş ve token yenileme
     };
 
     [Fact]
@@ -58,7 +60,7 @@ public class AuthorizationRulesTests
     // ya Admin ya da Staff (ofis çalışanı) rolü istemeli; rolsüz kullanıcı iş verisine erişemesin.
     private static readonly HashSet<string> NoRoleRequired = new()
     {
-        "LoginController", "ErrorController", "ProfileController", "ManifestController"
+        "LoginController", "ErrorController", "ProfileController", "ManifestController", "AuthApiController"
     };
 
     [Fact]
@@ -117,6 +119,8 @@ public class AuthorizationRulesTests
             typeof(TransactionController).GetMethod(nameof(TransactionController.SetStatus))!,
             typeof(TransactionController).GetMethod(nameof(TransactionController.UploadContract))!,
             typeof(TransactionController).GetMethod(nameof(TransactionController.RemoveContract))!,
+            typeof(AuthApiController).GetMethod(nameof(AuthApiController.Login))!,
+            typeof(AuthApiController).GetMethod(nameof(AuthApiController.Refresh))!,
             typeof(UserPermissionController).GetMethods().Single(m => m.Name == nameof(UserPermissionController.Edit) && m.GetParameters().Length == 3),
         };
 
@@ -148,6 +152,28 @@ public class AuthorizationRulesTests
             .ToList();
 
         Assert.True(offenders.Count == 0, "Dal/DbContext alan controller/ViewComponent: " + string.Join(", ", offenders));
+    }
+
+    [Fact]
+    public void ApiControllers_AcceptOnlyBearerToken_AndAreNotCached()
+    {
+        // /api uçlarında antiforgery kapalı; web çerezi de kabul edilseydi başka bir site kullanıcı adına
+        // işlem yaptırabilirdi. Bu yüzden antiforgery'yi kapatan her controller sadece token kabul etmeli.
+        var controllers = WebAssembly.GetTypes()
+            .Where(t => typeof(ControllerBase).IsAssignableFrom(t) && !t.IsAbstract)
+            .Where(t => t.GetCustomAttribute<ApiControllerAttribute>() != null
+                        || t.GetCustomAttribute<IgnoreAntiforgeryTokenAttribute>() != null
+                        || t.GetMethods().Any(m => m.GetCustomAttribute<IgnoreAntiforgeryTokenAttribute>() != null))
+            .ToList();
+
+        Assert.Contains(typeof(ContactApiController), controllers);
+        foreach (var controller in controllers)
+        {
+            Assert.True(controller.GetCustomAttribute<ResponseCacheAttribute>()?.NoStore == true, $"{controller.Name}: NoStore olmalı");
+            if (controller == typeof(AuthApiController))
+                continue;
+            Assert.Equal(AuthApiController.BearerScheme, controller.GetCustomAttribute<AuthorizeAttribute>()?.AuthenticationSchemes);
+        }
     }
 
     [Fact]

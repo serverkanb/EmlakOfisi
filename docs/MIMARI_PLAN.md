@@ -227,6 +227,18 @@ Sıra: önce yayın hazırlığı (Türkçe form mesajları, canlı sistemde ilk
 22. (MVP) `islem: kira tarihleri ve kontrat dosyasi` → yetki-denetcisi
 23. (MVP) `dashboard: biten kira kontratlari` → yetki-denetcisi
 
+### Mobil uygulama (2026-12-29, kullanıcı onayıyla)
+Kullanıcı deneyim kazanmak için de istiyor. .NET MAUI, önce sadece Android, sahada en çok kullanılan az sayıda ekran. Web sürümü ofisin asıl sistemi olarak aynen kalır; mobil, WebUI içindeki `/api` uçlarını kullanır. Kurallar:
+- API uçları mevcut servisleri kullanır; görünürlük ve yetki kuralı API'de yeniden yazılmaz.
+- Müşteri/portföy uçları sadece token (`MobileBearer`) kabul eder, web çerezini kabul etmez. Yanıtlar `no-store`.
+- Entity döndürülmez, `Models/ApiModels.cs` modelleri döner.
+
+24. `api: mobil giris ve musteri listesi` → yetki-denetcisi
+25. `mobil: maui projesi, giris ve musteri listesi` (ilk APK)
+26. `mobil: musteri detayi, ara/whatsapp, gorusme notu` → yetki-denetcisi
+27. `mobil: portfoy listesi, detayi ve kamerayla fotograf` → yetki-denetcisi
+28. `mobil: randevular` → yetki-denetcisi
+
 ---
 
 ## 7. İlk geliştirilecek ekran: Müşteri Listesi ve Hızlı Arama (`/Contact`)
