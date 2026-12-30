@@ -269,3 +269,62 @@ aside.navbar-vertical .navbar-nav .nav-item.active > .nav-link .nav-link-icon {
 @media (prefers-reduced-motion: reduce) {
     .mic-button.mic-listening { animation: none; }
 }
+
+/* ===================== Eski tarayıcılar için yedek renkler =====================
+   Tabler renklerinin çoğunu light-dark() ile veriyor (Chrome 123, Safari/iOS 17.5 ve sonrası). Bu özelliği bilmeyen
+   tarayıcıda kart zemini, kutu çerçevesi ve gri yazılar kayboluyordu. Aşağıdaki değerler Tabler'ın kendi açık (ve koyu
+   menü için koyu) tema değerleridir; SADECE eski tarayıcıda devreye girer. Tabler güncellenirse karşılaştırılmalı.
+   Link rengi ve sayfa zemini yukarıda zaten sabit renkle tanımlı, burada tekrarlanmaz. */
+@supports not (color: light-dark(#fff, #000)) {
+    :root {
+        --tblr-body-color: var(--tblr-gray-700);
+        --tblr-heading-color: var(--tblr-gray-900);
+        --tblr-emphasis-color: var(--tblr-gray-700);
+        --tblr-secondary: var(--tblr-gray-500);
+        --tblr-secondary-color: color-mix(in oklab, var(--tblr-body-color) 75%, transparent);
+        --tblr-secondary-bg: var(--tblr-gray-200);
+        --tblr-tertiary-color: color-mix(in oklab, var(--tblr-body-color) 50%, transparent);
+        --tblr-tertiary-bg: var(--tblr-gray-100);
+        --tblr-text-inverted: var(--tblr-gray-100);
+
+        --tblr-bg-surface: var(--tblr-bg-surface-primary);
+        --tblr-bg-surface-secondary: var(--tblr-gray-50);
+        --tblr-bg-surface-tertiary: var(--tblr-gray-50);
+        --tblr-bg-surface-inverted: var(--tblr-gray-900);
+        --tblr-bg-forms: var(--tblr-bg-surface);
+        --tblr-bg-forms-disabled: var(--tblr-bg-surface-secondary);
+        --tblr-active-bg: color-mix(in oklab, var(--tblr-primary) 4%, transparent);
+        --tblr-hover-bg: color-mix(in oklab, var(--tblr-body-color) 6%, transparent);
+        --tblr-backdrop-bg: var(--tblr-gray-800);
+
+        --tblr-border-color: var(--tblr-gray-200);
+        --tblr-border-color-translucent: color-mix(in oklab, var(--tblr-gray-800) 11.9%, transparent);
+        --tblr-border-dark-color: var(--tblr-gray-300);
+        --tblr-border-active-color: var(--tblr-gray-400);
+        --tblr-shadow-color: rgba(18, 18, 23, 0.4);
+        --tblr-focus-ring-color: color-mix(in oklab, var(--tblr-primary) calc(var(--tblr-focus-ring-opacity) * 100%), var(--tblr-body-bg));
+
+        --tblr-form-valid-color: var(--tblr-green);
+        --tblr-form-valid-border-color: var(--tblr-green);
+        --tblr-form-invalid-color: var(--tblr-red);
+        --tblr-form-invalid-border-color: var(--tblr-red);
+    }
+
+    /* Koyu sol menü */
+    [data-bs-theme=dark] {
+        --tblr-body-color: var(--tblr-gray-200);
+        --tblr-heading-color: var(--tblr-white);
+        --tblr-emphasis-color: var(--tblr-white);
+        --tblr-secondary: var(--tblr-gray-400);
+        --tblr-secondary-color: color-mix(in oklab, var(--tblr-body-color) 75%, transparent);
+        --tblr-bg-surface: var(--tblr-gray-800);
+        --tblr-hover-bg: color-mix(in oklab, var(--tblr-body-color) 8%, transparent);
+        --tblr-border-color: var(--tblr-gray-700);
+        --tblr-border-color-translucent: var(--tblr-dark-mode-border-color-translucent);
+    }
+
+    /* Aç/kapa anahtarı (ör. "Sadece benim") */
+    .form-switch .form-check-input:not(:checked) {
+        --tblr-form-switch-color: var(--tblr-gray-200);
+    }
+}

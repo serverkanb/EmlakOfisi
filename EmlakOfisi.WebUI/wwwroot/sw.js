@@ -5,7 +5,7 @@
 // Bu dosya ya da site.css değişince CACHE_NAME sürümü artırılır (uyarı sayfası sürümsüz kopyaları kullanır);
 // eski önbellek "activate" adımında silinir. Uygulama sitenin KÖKÜNDE çalışır varsayımıyla yazıldı (/sw.js, /lib/ ...).
 
-const CACHE_NAME = 'emlakofisi-statik-v4';
+const CACHE_NAME = 'emlakofisi-statik-v5';
 const OFFLINE_URL = '/offline.html';
 const STATIC_PREFIXES = ['/lib/', '/css/', '/js/', '/images/'];
 
