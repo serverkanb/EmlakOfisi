@@ -160,6 +160,7 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error");
     app.UseHsts();
 }
+app.UseApiJsonErrors();   // mobil uygulama uçları: hata HTML değil JSON
 
 app.UseHttpsRedirection();
 app.UseRouting();

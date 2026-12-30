@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="Office.props" />
+
+  <!-- Android uygulaması. EmlakOfisi.sln'e bilerek eklenmedi: web derlemesi ağırlaşmasın, MAUI kurulu olmayan
+       bilgisayarda da web projesi derlensin. Derleme: dotnet build EmlakOfisi.Mobile -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>EmlakOfisi.Mobile</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <!-- Geliştirme APK'sı da tek başına kurulabilsin (varsayılanda kod APK'nın içine konmaz) -->
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="$(OfficeIcon)" ForegroundScale="0.6" Color="#FFFFFF" />
+    <MauiSplashScreen Include="$(OfficeIcon)" Link="splash.png" Color="#F7F3EA" BaseSize="128,128" />
+    <MauiImage Include="$(OfficeLogo)" Link="office_logo.png" BaseSize="240,240" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="ApiBaseUrl" Value="$(ApiBaseUrl)" />
+  </ItemGroup>
+
+  <!-- Şifre ve müşteri verisi dağıtılan sürümde şifresiz (http) gidemesin -->
+  <Target Name="CheckApiBaseUrl" BeforeTargets="BeforeBuild" Condition="'$(Configuration)' == 'Release'">
+    <Error Condition="!$(ApiBaseUrl.StartsWith('https://'))" Text="Release için Office.props içinde https ile başlayan ApiBaseUrl gerekir." />
+  </Target>
+
+</Project>

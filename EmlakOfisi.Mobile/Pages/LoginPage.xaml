@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EmlakOfisi.Mobile.Pages.LoginPage"
+             NavigationPage.HasNavigationBar="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="14" VerticalOptions="Center" MaximumWidthRequest="440">
+            <Image Source="office_logo.png" HeightRequest="150" Aspect="AspectFit" x:Name="Logo" />
+
+            <Label Text="Kullanıcı adı" FontAttributes="Bold" />
+            <Entry x:Name="UserName" IsTextPredictionEnabled="False" IsSpellCheckEnabled="False" Keyboard="Plain"
+                   ReturnType="Next" Completed="OnUserNameCompleted" SemanticProperties.Description="Kullanıcı adı" />
+
+            <Label Text="Şifre" FontAttributes="Bold" />
+            <Entry x:Name="Password" IsPassword="True" ReturnType="Go" Completed="OnLogin" SemanticProperties.Description="Şifre" />
+
+            <Label x:Name="Message" TextColor="{StaticResource Danger}" IsVisible="False" />
+            <Button x:Name="LoginButton" Text="Giriş yap" Clicked="OnLogin" />
+            <ActivityIndicator x:Name="Busy" Color="{StaticResource GoldText}" IsVisible="False" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

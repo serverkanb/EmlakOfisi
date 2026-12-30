@@ -510,12 +510,23 @@
   - Testler 513/513 yeşil (`ApiTests`; `AuthorizationRulesTests`: antiforgery'yi kapatan controller sadece token kabul eder ve `no-store` gönderir).
   - Uçtan uca (yerel SQL Server + curl): token'sız, bozuk token'lı ve sadece web çerezli istek 401; danisman1 18, danisman2 17, mudur1 26 kayıt (web ile aynı); yenileme çalışıyor; yenileme token'ı erişim için kullanılamıyor; token web sayfalarını açmıyor.
   - Bilinçli kabuller: erişim token'ı iptal edilemez (pasif yapma en geç 5 dakikada etkili olur); tek bir cihaz uzaktan kapatılamaz, uygulamadan çıkış token'ı sadece o telefondan siler. Yenileme token'ı tek kullanımlık değil ve her yenileme yeni 14 gün verir; kayıp telefonda çare şifre değiştirmek ya da hesabı pasif yapmaktır (tüm cihazlar düşer).
-  - `yetki-denetcisi` ve `kod-inceleyici`: engelleyici bulgu yok. Görev 25'te yapılacak: canlıda `/api` uçlarında beklenmeyen hata HTML ya da boş 400 yerine JSON (`ApiError`, 500) dönmeli; uygulama gövdesiz 401/403'ü ve doğrulama hatasını (`ValidationProblemDetails`) ayrıca ele almalı.
+  - `yetki-denetcisi` ve `kod-inceleyici`: engelleyici bulgu yok. API hatalarının JSON dönmesi görev 25'te yapıldı.
   - **Yayın notu:** Data Protection anahtarları sunucuda kalıcı saklanmalı; yoksa uygulama yeniden başlayınca hem web oturumları hem mobil token'lar geçersiz olabilir.
+
+- 2026-12-29: Görev 25 `mobil: maui projesi, giris ve musteri listesi` (**telefonda henüz denenmedi**)
+  - `EmlakOfisi.Mobile` (.NET MAUI, sadece Android, `net11.0-android`; tek paket `Microsoft.Maui.Controls`). `EmlakOfisi.sln`'e bilerek eklenmedi (web derlemesi ağırlaşmasın).
+  - Ofise özel her şey `Office.props`'ta: ad, uygulama kimliği, sunucu adresi, logo ve simge (web'deki dosyalar kullanılıyor). Release derlemesi https adres yazılmadan bilerek hata verir.
+  - Giriş ekranı; müşteri listesi (arama, rol filtresi, kaydırdıkça yükleme, çekerek yenileme, çıkış). 5 dakikadan uzun arkada kalınca liste yenilenir; oturum bittiyse girişe döner.
+  - `ApiClient`: erişim token'ı sadece bellekte, yenileme token'ı `SecureStorage`'da. 401'de bir kez yeniler, paralel istekler tek yenileme yapar. Bağlantı ya da sunucu hatasında oturum silinmez. Müşteri verisi telefona yazılmaz, Android yedeği kapalı. Http sadece Debug'da ve sadece `localhost`'a açık.
+  - Sunucu: `UseApiJsonErrors`, `/api` altındaki beklenmeyen hatayı JSON (`ApiError`, 500) döndürür.
+  - Testler 525/525 yeşil (`MobileApiClientTests`: istemci kodu test projesinde aynı dosyadan derleniyor). `yetki-denetcisi` ve `kod-inceleyici` bulguları kapatıldı.
+  - Derleme (bellek az): `dotnet build EmlakOfisi.Mobile -c Debug -r android-arm64 -m:1 -nodeReuse:false -p:UseSharedCompilation=false -p:JavaMaximumHeapSize=512m`. Çıktı: `EmlakOfisi.Mobile/bin/Debug/net11.0-android/android-arm64/com.emlakofisi.altinkule-Signed.apk`.
+  - Telefonda deneme: USB hata ayıklama açık telefon bağlanır; `adb reverse tcp:5197 tcp:5197`; `adb install -r <apk>`; web `http` profiliyle çalıştırılır. `adb`: `C:\Program Files (x86)\Android\android-sdk\platform-tools`.
+  - Açık: son uygulamalar önizlemesinde müşteri listesi görünebilir (`FLAG_SECURE` engeller ama ekran görüntüsü almayı da kapatır; kullanıcı kararı). İlk Release APK'sında http'nin kapalı olduğu bir kez doğrulanmalı. Dağıtım için ayrı imzalama anahtarı gerekir ve kaybedilmemelidir.
 
 ## Sıradaki küçük görev
 - Sıra (kullanıcı onayıyla):
-  1. Görev 25: MAUI projesi, giriş ve müşteri listesi (ilk APK). Bilgisayarda MAUI Android bileşeni kurulu; `adb` PATH'te yok. Emülatör yerine USB ile bağlı gerçek telefon. Hosting beklenmez. Sonra 26–28.
+  1. Görev 25'in gerçek Android telefonda denenmesi (giriş, arama, kaydırma, çıkış, uygulamayı kapatıp açma). Sonra görev 26–28.
   2. Yayına hazırlık (kullanıcı hosting firmasını seçince): `dotnet publish` paketi, canlı ayarlar ve adım adım kurulum belgesi. Pilot: önce sadece admin, kendi bilgisayarı ve telefonundan girecek. Kontrol listesi: Windows hosting + ASP.NET Core 10.0.16 veya üstü + MSSQL + ücretsiz SSL + sunucu Türkiye'de (KVKK) + otomatik yedek; connection string ortam değişkeni; `Bootstrap__*` ile ilk admin ve sonra silinmesi; `App_Data` (uploads, documents) yazma izni ve yedeği.
   3. Kontrat ve kira özelliklerinin gerçek Chrome ve telefonda denenmesi (PDF açılışı), mikrofonun gerçek cihazda denenmesi (HTTPS ile, yayından sonra).
   4. Faz 3: görev 19–21 (aday arama listesi).

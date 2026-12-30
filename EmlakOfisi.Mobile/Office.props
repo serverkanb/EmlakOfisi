@@ -1,0 +1,16 @@
+<Project>
+  <!-- Ofise özel bilgiler SADECE burada. Başka bir ofis için bu dosya değiştirilir, kod değişmez. -->
+  <PropertyGroup>
+    <ApplicationTitle>Altınkule</ApplicationTitle>
+    <!-- Uygulamanın Android kimliği. APK dağıtıldıktan sonra DEĞİŞTİRİLMEZ (telefon ayrı uygulama sayar). -->
+    <ApplicationId>com.emlakofisi.altinkule</ApplicationId>
+
+    <!-- Sunucu adresi. Geliştirmede USB ile bağlı telefon bilgisayardaki sunucuya gider (adb reverse tcp:5197 tcp:5197). -->
+    <ApiBaseUrl Condition="'$(Configuration)' != 'Release'">http://localhost:5197/</ApiBaseUrl>
+    <!-- Yayın sürümü: hosting belli olunca buraya https adresi yazılır; boşken Release derlemesi bilerek hata verir. -->
+    <ApiBaseUrl Condition="'$(Configuration)' == 'Release'"></ApiBaseUrl>
+
+    <OfficeLogo>..\EmlakOfisi.WebUI\wwwroot\images\brand\altinkule-logo.png</OfficeLogo>
+    <OfficeIcon>..\EmlakOfisi.WebUI\wwwroot\images\brand\altinkule-ikon-512.png</OfficeIcon>
+  </PropertyGroup>
+</Project>

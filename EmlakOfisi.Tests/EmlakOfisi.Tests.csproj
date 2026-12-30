@@ -19,6 +19,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Mobil uygulamanın MAUI kullanmayan kodu. Android projesine başvurmak yerine aynı dosyalar derlenir. -->
+    <Compile Include="..\EmlakOfisi.Mobile\Services\ApiClient.cs" Link="Mobile\ApiClient.cs" />
+    <Compile Include="..\EmlakOfisi.Mobile\Services\ApiContracts.cs" Link="Mobile\ApiContracts.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Testler sırayla çalışır (bu makinede bellek az; paralel çalışınca OutOfMemory veriyordu) -->
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

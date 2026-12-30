@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:services="clr-namespace:EmlakOfisi.Mobile.Services"
+             x:Class="EmlakOfisi.Mobile.Pages.ContactsPage"
+             Title="Müşteriler">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Çıkış" Clicked="OnLogout" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="12,8,12,0" RowSpacing="6">
+        <SearchBar x:Name="Search" Placeholder="Ad, soyad veya telefon" TextChanged="OnSearchChanged" SearchButtonPressed="OnSearchPressed"
+                   BackgroundColor="White" TextColor="{StaticResource Charcoal}" PlaceholderColor="{StaticResource Muted}"
+                   CancelButtonColor="{StaticResource Muted}" />
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+            <Picker x:Name="RolePicker" Title="Rol seçin" TextColor="{StaticResource Charcoal}" MinimumHeightRequest="48"
+                    SelectedIndexChanged="OnRoleChanged" SemanticProperties.Description="Rol filtresi" />
+            <Label x:Name="Total" Grid.Column="1" VerticalOptions="Center" TextColor="{StaticResource Muted}" />
+        </Grid>
+
+        <Grid x:Name="ErrorPanel" Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="False">
+            <Label x:Name="ErrorText" TextColor="{StaticResource Danger}" VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="Tekrar dene" Clicked="OnRetry" />
+        </Grid>
+
+        <RefreshView x:Name="Refresh" Grid.Row="3" Refreshing="OnRefreshing" RefreshColor="{StaticResource GoldText}">
+            <CollectionView x:Name="List" RemainingItemsThreshold="5" RemainingItemsThresholdReached="OnLoadMore">
+                <CollectionView.EmptyView>
+                    <Label x:Name="EmptyText" Padding="24" HorizontalTextAlignment="Center" TextColor="{StaticResource Muted}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="services:ContactItem">
+                        <Border Margin="0,4" Padding="14,10" BackgroundColor="White" Stroke="{StaticResource Border}" StrokeShape="RoundRectangle 8">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="2">
+                                <Label Text="{Binding FullName}" FontSize="17" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                                <Label Grid.Column="1" Text="Sadece Ben" FontSize="12" TextColor="{StaticResource GoldText}"
+                                       VerticalOptions="Center" IsVisible="{Binding IsPrivate}" />
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Phone}" />
+                                <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding RolesText}" FontSize="13" TextColor="{StaticResource Muted}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

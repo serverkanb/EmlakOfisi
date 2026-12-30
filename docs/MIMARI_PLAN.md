@@ -232,6 +232,8 @@ Kullanıcı deneyim kazanmak için de istiyor. .NET MAUI, önce sadece Android, 
 - API uçları mevcut servisleri kullanır; görünürlük ve yetki kuralı API'de yeniden yazılmaz.
 - Müşteri/portföy uçları sadece token (`MobileBearer`) kabul eder, web çerezini kabul etmez. Yanıtlar `no-store`.
 - Entity döndürülmez, `Models/ApiModels.cs` modelleri döner.
+- `EmlakOfisi.Mobile` ayrı proje olarak durur, `EmlakOfisi.sln`'e eklenmez. Ofise özel bilgiler sadece `Office.props`'ta.
+- Müşteri verisi telefona yazılmaz; sadece yenileme token'ı şifreli alanda saklanır.
 
 24. `api: mobil giris ve musteri listesi` → yetki-denetcisi
 25. `mobil: maui projesi, giris ve musteri listesi` (ilk APK)
