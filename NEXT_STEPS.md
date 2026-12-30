@@ -524,10 +524,18 @@
   - Telefonda deneme: USB hata ayıklama açık telefon bağlanır; `adb reverse tcp:5197 tcp:5197`; `adb install -r <apk>`; web `http` profiliyle çalıştırılır. `adb`: `C:\Program Files (x86)\Android\android-sdk\platform-tools`.
   - Açık: son uygulamalar önizlemesinde müşteri listesi görünebilir (`FLAG_SECURE` engeller ama ekran görüntüsü almayı da kapatır; kullanıcı kararı). İlk Release APK'sında http'nin kapalı olduğu bir kez doğrulanmalı. Dağıtım için ayrı imzalama anahtarı gerekir ve kaybedilmemelidir.
 
+- 2026-12-30: Ara görev `yayin: canli kurulum hazirligi`
+  - Oturum anahtarları (web çerezi ve mobil token) canlıda `App_Data/keys` klasöründe kalıcı (`AddPersistentKeys`; `Keys:Root` ile değişir, wwwroot altı reddedilir). Geliştirmede değişiklik yok. Yeni paket ve migration yok.
+  - `docs/YAYIN_KURULUM.md`: paket hazırlama, ilk kurulum, kontrol listesi, güncelleme, geri dönüş, yedek, sorun giderme. Paket `publish/` altında, git'e girmez.
+  - Testler 526/526 yeşil (`DataProtectionTests`).
+  - Yerel prova (Release paketi, Production, boş `EmlakOfisiYayinTest` veritabanı) denendi: SQL betiği boş veritabanında ve ikinci kez hatasız çalıştı; ilk admin oluştu ve şifre değiştirmeden başka sayfa açamadı; sahte veri gelmedi; fotoğraf ve kontrat yüklendi, adresle doğrudan açılmadı (404); yeniden başlatınca web oturumu ve mobil yenileme çalıştı; şifreler loga yazılmadı.
+  - Denenmeyenler: IIS, HTTPS yönlendirmesi, klasör izinleri ve self-contained paket (hosting belli olunca).
+  - Kabul: anahtar dosyaları diskte şifresizdir; klasör dışarı açılmaz ve yedekleri korunmalıdır.
+
 ## Sıradaki küçük görev
 - Sıra (kullanıcı onayıyla):
-  1. Görev 25'in gerçek Android telefonda denenmesi (giriş, arama, kaydırma, çıkış, uygulamayı kapatıp açma). Sonra görev 26–28.
-  2. Yayına hazırlık (kullanıcı hosting firmasını seçince): `dotnet publish` paketi, canlı ayarlar ve adım adım kurulum belgesi. Pilot: önce sadece admin, kendi bilgisayarı ve telefonundan girecek. Kontrol listesi: Windows hosting + ASP.NET Core 10.0.16 veya üstü + MSSQL + ücretsiz SSL + sunucu Türkiye'de (KVKK) + otomatik yedek; connection string ortam değişkeni; `Bootstrap__*` ile ilk admin ve sonra silinmesi; `App_Data` (uploads, documents) yazma izni ve yedeği.
+  1. Hosting seçimi (ofis sahibi iPhone kullandığı için web/PWA yayını mobilden önce; kullanıcı onayı 2026-12-30). Aday: Hosting Türkiye Win Professional; .NET 10 desteği firmaya sorulacak. Sonra `docs/YAYIN_KURULUM.md` ile kurulum. Pilot: önce sadece admin.
+  2. Ofis sahibinin iPhone'unda deneme. Görev 25'in Android telefonda denenmesi ve görev 26–28 yayından sonra.
   3. Kontrat ve kira özelliklerinin gerçek Chrome ve telefonda denenmesi (PDF açılışı), mikrofonun gerçek cihazda denenmesi (HTTPS ile, yayından sonra).
   4. Faz 3: görev 19–21 (aday arama listesi).
 

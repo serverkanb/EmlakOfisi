@@ -70,11 +70,19 @@ if (string.IsNullOrWhiteSpace(documentsRoot))
     documentsRoot = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "documents");
 builder.Services.AddSingleton(new DocumentFileStore(documentsRoot));
 
+// Oturum anahtarları (web çerezi ve mobil token): canlıda kalıcı klasörde ("Keys:Root"; varsayılan App_Data/keys).
+// Geliştirmede .NET'in varsayılanı (kullanıcı profili) kullanılır.
+var keysRoot = builder.Configuration["Keys:Root"];
+if (string.IsNullOrWhiteSpace(keysRoot))
+    keysRoot = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys");
+if (!builder.Environment.IsDevelopment())
+    builder.Services.AddPersistentKeys(keysRoot);
+
 // Yanlış ayarla wwwroot altına konan dosyalar statik dosya olarak YETKİSİZ açılabilir: uygulama açılmaz
-foreach (var root in new[] { uploadsRoot, documentsRoot })
+foreach (var root in new[] { uploadsRoot, documentsRoot, keysRoot })
 {
     if (PhotoFileStore.IsInside(root, builder.Environment.WebRootPath))
-        throw new InvalidOperationException($"Dosya klasörü wwwroot altında olamaz: {root}. Uploads:Root / Documents:Root ayarını değiştirin.");
+        throw new InvalidOperationException($"Dosya klasörü wwwroot altında olamaz: {root}. Uploads:Root / Documents:Root / Keys:Root ayarını değiştirin.");
 }
 
 // ---------------------------
